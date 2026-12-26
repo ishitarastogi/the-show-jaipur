@@ -1,7 +1,6 @@
 # The Show
 
-A 3D running game that plays in the browser. Built with three.js. There is no server, no database, no AI cost and no build step.
-
+A 3D running game that plays in the browser. Built with three.js. 
 ## Run it on your computer
 
 You need Node.js (nodejs.org).
