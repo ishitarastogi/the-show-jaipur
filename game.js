@@ -344,13 +344,9 @@ const GC=glow.material.color.getHex();const by=n=>TR.find(t=>t.n===n);
 const BACK={box:6,tiny:8,ball:4,wall:8,shadow:3,doors:4},GAP={box:38,tiny:35,ball:43,wall:38,shadow:41,doors:40},LINE={ball:['Is that… a giant ball?','This one bounces! Run under it!'],wall:['STOP! Don’t move!','Not this time. Run to the square!']};
 const store=(k,v)=>{try{if(v===undefined)return+localStorage.getItem('the-show-'+k)||0;localStorage.setItem('the-show-'+k,v)}catch(e){return 0}};
 let plays=store('plays'),counted=false,lastPlan='';
-function plan(m){const pool=['box','tiny','ball','wall','shadow','doors'];let o,at;
- for(let n=0;n<400;n++){o=pool.slice();for(let i=5;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
-  at={};let z=-25,slack=276-25-o.reduce((a,k)=>a+GAP[k],0);for(const k of o){const s=Math.random()*slack*.5;slack-=s;z-=s;at[k]=z;z-=GAP[k]}
-  const I=k=>o.indexOf(k);if(I('box')<I('tiny')&&I('doors')>=3&&at.doors<-134&&!(I('ball')<I('doors')&&at.ball-at.doors<76)&&at.ball>-196&&o[0]!==lastPlan[0]&&o.join()!==lastPlan.toString())break}
- lastPlan=o;const again=m==='play'&&plays>0,flip=['box','tiny','ball','wall'].sort(()=>Math.random()-.5).slice(0,again?2+(Math.random()<.5?1:0):0);
- for(const t of TR)if(at[t.n]!==undefined){t.at=at[t.n];t.from=t.at+BACK[t.n];t.tw=flip.includes(t.n)?1:0;if(LINE[t.n])t.line=LINE[t.n][t.tw]}
- TR.sort((a,b)=>b.at-a.at);DZ=at.doors-19;BZ=at.doors-9;MX=Math.random()<.5?-1:1;dor.position.z=DZ;btn.position.set(BX*MX,0,BZ);rail.position.z=BZ+247;rail.scale.x=MX}
+const ORDER={box:-27,tiny:-64,ball:-98,wall:-141,shadow:-183,doors:-238};
+function plan(m){for(const t of TR)if(ORDER[t.n]!==undefined){t.at=ORDER[t.n];t.from=t.at+BACK[t.n];t.tw=0;if(LINE[t.n])t.line=LINE[t.n][0]}
+ TR.sort((a,b)=>b.at-a.at);DZ=ORDER.doors-19;BZ=ORDER.doors-9;MX=1;dor.position.z=DZ;btn.position.set(BX,0,BZ);rail.position.z=BZ+247;rail.scale.x=1}
 let fly=0,stun=0;
 function resetTrap(t){t.t=-1;t.done=false;t.k=0;t.tip=t.fled=t.say=t.pl=t.push=0;t.r=t.s=t.b=t.c=0;t.F=0;t.k2=0;t.q0=0;t.hop=0;t.rang=0;t.hit=0;t.dir=0;
  if(t.n==='box'){crate.position.set(0,60,0);cs.visible=false}
@@ -363,7 +359,7 @@ function resetTrap(t){t.t=-1;t.done=false;t.k=0;t.tip=t.fled=t.say=t.pl=t.push=0
  if(t.n==='paper'){punch(null);papG.scale.y=1;papG.rotation.z=0;papG.position.y=0;pap.position.y=0;wal.rotation.x=0;wal.position.y=0;stun=0;stars.forEach(m=>m.position.y=-9)}
  if(t.n==='gate'){gate.position.set(0,0,-356);gl.forEach(g=>g.visible=false);gate.scale.setScalar(1.25);gate.rotation.set(0,0,0);gface.visible=false;gface.scale.setScalar(1);petal.visible=false;t.ph=0;t.m=0;t.dash=0;t.esc=t.h1=t.h2=t.slip=t.snd=0;tip=tipV=lean=leanV=0;bead0();t.caught=0;t.j=0;t.j0=null;if(typeof st!=='undefined'&&st>=0)st=9}}
 function restart(m){if(W)goTo(1);mode=m;crate.rotation.set(0,0,0);p={x:0,y:0,z:4};v={x:0,z:0};dead=0;why='';won=0;banner.material.map=signs[0];banner.rotation.x=0;tries=0;time=0;face=Math.PI;air=0;seen=null;fly=0;st=-1;plan(m);counted=false;TR.forEach(resetTrap);gate.position.z=-9;body.scale.set(1,1,1);body.rotation.set(0,0,0);pag.position.copy(pag0);pag.rotation.set(0,0,0);
- say(m==='play'&&plays>0?'Same palace. New tricks.':'The show is right there. Easy!');$('how').hidden=m==='demo';$('play').textContent=m==='demo'?'Play it yourself':'Start over';$('how').textContent=lv===2?'Space or tap to jump':lv===3?'Arrow keys, or drag to walk':'Arrow keys, or drag to run';if(lv>1&&m==='play'){goTo(lv);W.start()}}
+ say('The show is right there. Easy!');$('how').hidden=m==='demo';$('play').textContent=m==='demo'?'Play it yourself':'Start over';$('how').textContent=lv===2?'Space or tap to jump':lv===3?'Arrow keys, or drag to walk':'Arrow keys, or drag to run';if(lv>1&&m==='play'){goTo(lv);W.start()}}
 const own=on=>body.traverse(o=>{if(o.isMesh)o.castShadow=on});
 const die=w=>{if(!dead&&!won){dead=.001;why=w;tries++;v.x=v.z=0;lost(w);say({box:'Squashed! Try again.',tiny:'Tricked! Try again.',wall:by('wall').tw?'Missed the square! Try again.':'You moved! Try again.',ball:'Rolled flat! Try again.',doors:'Never trust a button. Try again.'}[w])}};
 const key={};let drag=null;
@@ -406,7 +402,7 @@ function step(dt){if(W&&!won)return W.step(dt);if(menu){time+=dt;v.x=v.z=0;hop=0
   if(won){won+=dt;const wt=won>5&&won<SH.bow+.3||won>SH.end,hp=wt?0:1;face+=((wt?Math.PI-.35:0)-face)*Math.min(1,dt*(wt?2.5:5));const sy=Math.sin((won-SH.dance)*Math.PI/SH.beat/4)*(won>SH.dance&&won<SH.bow?1:0);arms[0].rotation.x=wt?-.12+sy*.22:-2.75;arms[1].rotation.x=wt?-.12-sy*.22:-2.75;elbows.forEach(e=>e.rotation.x=wt?-.35:-.2);body.position.y=hp?Math.abs(Math.sin(won*7))*.6:Math.abs(sy)*.07;if(mode==='demo'&&won>SH.end+6)restart('demo')}}
  {scared=dead||(!won&&trap&&!trap.done&&!fly&&(trap.n==='box'||trap.n==='wall'||(trap.n==='tiny'&&trap.t<1.6)||(trap.n==='tiny'&&trap.t>3.1)||(trap.n==='ball'&&big.position.z<p.z)||(trap.n==='doors'&&trap.first&&!trap.down&&!trap.on&&trap.open>0)||(trap.n==='shadow'&&trap.k<2)||(trap.n==='paper'&&trap.k===2)))||(st>=0&&st<1.2&&!won)?1:0;pose(dt);finale(dt)}
  hero.position.set(p.x+showX,p.y,p.z+(showX?.6*Math.min(1,-showX):0));hero.rotation.y=face}
-const grab=(t,G)=>{t.ph=2;t.c=0;t.done=true;won=.001;const T0=time|0,B0=store('best'+(lv>1?lv:'')),nb=mode==='play'&&(!B0||T0<B0);if(nb)store('best'+(lv>1?lv:''),T0);if(mode==='play')$('play').textContent=lv===3?'Play again':'Play again, it changes';cheer();boom(p.x,1);shake=.5;gface.scale.setScalar(1);say(mode==='demo'?'Got it!':(tries?`Got it! ${T0} seconds, caught ${tries} time${tries>1?'s':''}.`:`Got it! ${T0} seconds, never caught!`)+(B0?nb?' New best!':` Best: ${B0}.`:''))};
+const grab=(t,G)=>{t.ph=2;t.c=0;t.done=true;won=.001;const T0=time|0,B0=store('best'+(lv>1?lv:'')),nb=mode==='play'&&(!B0||T0<B0);if(nb)store('best'+(lv>1?lv:''),T0);if(mode==='play')$('play').textContent=lv===2?'Play again, it changes':'Play again';cheer();boom(p.x,1);shake=.5;gface.scale.setScalar(1);say(mode==='demo'?'Got it!':(tries?`Got it! ${T0} seconds, caught ${tries} time${tries>1?'s':''}.`:`Got it! ${T0} seconds, never caught!`)+(B0?nb?' New best!':` Best: ${B0}.`:''))};
 let hopT=0;
 /* the big box: a shadow, a whistle, and a thud */
 function drop(t,why,q){const u=Math.min(1,q/t.F);cs.visible=!t.done;cs.position.set(t.x,.05,t.z);cs.scale.setScalar(.25+.85*u);if(t.done)return;crate.position.set(t.x,2.5+34*(1-u*u),t.z);if(u>=1){t.done=true;cs.visible=false;thud(t.x,t.z,3);if(Math.abs(p.x-t.x)<2.7&&Math.abs(p.z-t.z)<2.7)die(why)}}
