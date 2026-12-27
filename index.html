@@ -68,10 +68,11 @@
 <div id="load"><p><i id="pc"></i></p></div>
 <div id="track" hidden><b>A</b><div id="fill"></div><b>B</b></div>
 <div id="say" role="status"></div>
+<div id="guide" hidden><div id="keys" aria-hidden="true"></div><p><b id="gt"></b><span id="gd"></span></p></div>
 <div id="bar" hidden><span id="how" hidden>Arrow keys, or drag to run</span><button id="snd" class="alt" aria-pressed="true">Sound on</button><button id="play">Start over</button><button id="ways" class="alt" hidden>Another way in</button></div>
 <div id="menu">
 <p id="story" aria-live="polite"></p>
-<button id="skip" class="alt">Skip</button>
+<div id="turn"><button id="skip" class="alt">Skip</button><button id="next">Next</button></div>
 <div id="pick"><h1>Siya and the runaway show</h1><p>Start with the courtyard.</p>
 <div id="cards"><button data-lv="1" class="first"><em>Start here</em><img src="assets/way1.webp" alt="" loading="lazy" width="480" height="300"><b>The courtyard</b><span>Catch the runaway show</span></button><button data-lv="2"><img src="assets/way2.webp" alt="" loading="lazy" width="480" height="300"><b>The rooftops</b><span>Jump across the city</span></button><button data-lv="3"><img src="assets/way3.webp" alt="" loading="lazy" width="480" height="300"><b>The night</b><span>Sneak past the guards</span></button></div></div>
 </div>
@@ -79,8 +80,8 @@
 <script>
 /* Siya's story starts at once; the palace gets ready behind it */
 (()=>{const $=i=>document.getElementById(i),P=['This is Siya.','She has waited all day for one thing: tonight’s puppet show at the palace.','But this show has legs, and it does not wait for anyone.'];let k=-1,t=0;
-const stop=()=>clearTimeout(t),end=()=>{stop();$('menu').classList.add('pick')},next=()=>{stop();if(++k>=P.length)return end();const s=$('story');s.classList.remove('in');void s.offsetWidth;s.textContent=P[k];s.classList.add('in');t=setTimeout(next,k?3300:2000)};
-window.storyStop=stop;window.storyNext=next;$('skip').onclick=end;next();
+const stop=()=>clearTimeout(t),end=()=>{stop();$('menu').classList.add('pick')},next=()=>{stop();if(++k>=P.length)return end();const s=$('story');s.classList.remove('in');void s.offsetWidth;s.textContent=P[k];s.classList.add('in');$('next').textContent=k<P.length-1?'Next':'Let’s go';t=setTimeout(next,k?4200:2600)};
+window.storyStop=stop;window.storyNext=next;$('skip').onclick=end;$('next').onclick=next;next();
 document.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>{if(!(window.game&&game.ready)){window.picked=+b.dataset.lv;$('cover').classList.add('on','wait')}}))})();
 </script>
 <script type="module" src="game.js"></script>
