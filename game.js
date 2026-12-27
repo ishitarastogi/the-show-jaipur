@@ -298,7 +298,14 @@ const thud=(x,z,r)=>{boom(x,Math.min(1,r/3));dT=0;dP=[x,z,r];shake=.55};
 
 /* sound: a whistle that drops as the thing falls, from the side it is on, then a thud */
 let AC=null,out=null,muted=false,noise=null;
-function wake(){if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();out=AC.createDynamicsCompressor();out.connect(AC.destination);noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(AC.state==='suspended')AC.resume().catch(()=>{})}
+function wake(){if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();out=AC.createDynamicsCompressor();out.connect(AC.destination);noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(AC.state!=='running')AC.resume().catch(()=>{});phoneSound()}
+/* phones: play even with the silent switch on, start on any tap, and stop when the page is left */
+let hush=null;
+function phoneSound(){if(muted)return;try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch(e){}
+ if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;if(!hush){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),s=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);hush=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hush.loop=true;hush.setAttribute('playsinline','')}
+ if(hush.paused)hush.play().catch(()=>{})}
+for(const n of['touchend','click','keydown'])addEventListener(n,()=>{if(!AC||AC.state!=='running')wake()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){hush&&hush.pause();AC.suspend().catch(()=>{})}else{AC.resume().catch(()=>{});if(hush&&!muted)hush.play().catch(()=>{})}});
 const ready=()=>AC&&!muted&&AC.state==='running';
 function chain(x,g){const v=AC.createGain();v.gain.value=0;if(AC.createStereoPanner){const q=AC.createStereoPanner();q.pan.value=Math.max(-1,Math.min(1,(x-p.x)/4));v.connect(q);q.connect(out)}else v.connect(out);return v}
 function whistle(x,d){if(!ready())return;const t=AC.currentTime,o=AC.createOscillator(),v=chain(x);o.type='triangle';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(320,t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.05,t+.05);v.gain.exponentialRampToValueAtTime(.3,t+d*.95);v.gain.linearRampToValueAtTime(0,t+d);o.connect(v);o.start(t);o.stop(t+d+.02)}
